@@ -2604,6 +2604,24 @@ function drawBirds(){
   });
 }
 
+
+// ── Nuvens a deslizar por cima do céu do cenário ──
+const DRIFT_CLOUDS=[{x:.08,y:.06,s:.62,v:1.0,a:.85},{x:.42,y:.13,s:.88,v:.65,a:.95},{x:.72,y:.04,s:.52,v:1.25,a:.75},{x:.26,y:.21,s:.72,v:.8,a:.8},{x:.92,y:.17,s:.78,v:.55,a:.85}];
+const REDUCE_MOTION=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function drawDriftClouds(th){
+  const id=th&&th.id,night=id==='night';
+  const tint=id==='sunset'?'#ffe2c4':id==='snow'?'#f0f6ff':night?'#9aa4d0':'#ffffff';
+  const base=night?0.30:0.66;
+  DRIFT_CLOUDS.forEach(c=>{
+    const sc=S(c.s),cw=sc*150,span=W+cw*2;
+    const t=REDUCE_MOTION?0:bgTime*S(26)*c.v-bgOff*0.02*c.v;
+    const x=(((c.x*span+t)%span)+span)%span-cw;
+    const mid=x+cw/2,edge=W*0.12;
+    const fade=Math.max(0,Math.min(1,Math.min(mid/edge,(W-mid)/edge)));   // some suavemente nas margens
+    if(fade<0.02)return;
+    drawCloud(x,RAIL_Y*c.y+Math.sin(bgTime*0.8+c.x*9)*S(2),sc,tint,base*c.a*fade);
+  });
+}
 function drawBg(){
   bgTime+=0.012;
   const th=getTheme(level);
@@ -2611,7 +2629,7 @@ function drawBg(){
   const bf=blendFrom&&themeBlend<1?blendFrom:th,bt=blendTo||th,t=themeBlend;
   const sky0=lerpHex(bf.sky[0],bt.sky[0],t),sky1=lerpHex(bf.sky[1],bt.sky[1],t),sky2=lerpHex(bf.sky[2],bt.sky[2],t);
 
-  if(bgReady){drawSceneBlend(th);}else{
+  if(bgReady){drawSceneBlend(th);drawDriftClouds(th);}else{
   // ── CÉU com gradiente rico em 4 paragens ──
   const sg=ctx.createLinearGradient(0,0,0,RAIL_Y);
   sg.addColorStop(0,sky0);
